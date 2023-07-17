@@ -1,5 +1,5 @@
 # What is this?
-ResponseHandler is designed to allow for more streamlined creation of responses via interfaces. The practice of creating interfaces to add additional responses is pretty well-established in STS modding, so this does not attempt to rock the boat, instead formalizing what are considered to be standard practices. It does _not_ do the work of patching basegame for you. All it does is provide any easy-to-use framework for creating these responses that can be easily expanded and reused by other modders.
+`ResponseHandler` is designed to allow for more streamlined creation of responses via interfaces. The practice of creating interfaces to add additional responses is pretty well-established in STS modding, so this does not attempt to rock the boat, instead formalizing what are considered to be standard practices. It does _not_ do the work of patching basegame for you. All it does is provide any easy-to-use framework for creating these responses that can be easily expanded and reused by other modders.
 
 # Responsive Interfaces
 The following interfaces can be used to set the trigger locations for a given class. When creating a new `Responsive` interface, you should extend _only_ the items from this list which you need.
