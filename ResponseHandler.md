@@ -1,8 +1,6 @@
-# ResponseHandler
-
 ResponseHandler is designed to allow for more streamlined creation of responses via interfaces. It does _not_ do the work of patching basegame for you. All it does is provide any easy-to-use framework for creating these responses that can be easily expanded and reused by other modders.
 
-## Responsive Interfaces
+# Responsive Interfaces
 The following interfaces can be used to set the trigger locations for a given class. When creating a new Responsive interface, you should extend _only_ the items from this list which you need.
 * `RelicPermissible` - if this interface is attached to an AbstractRelic, it will trigger
 * `PowerPermissible` - if this interface is attached to an AbstractPower, it will trigger
@@ -19,7 +17,7 @@ NOTE: If you assign multiple `TriggersFrom*` interfaces, you will need to overri
   }
 ```
 
-## Creating a Responsive Interface
+# Creating a Responsive Interface
 `Responsive` interfaces are intended to be implemented as a `@FunctionalInterface`, with a single abstract method (SAM) that must be implemented by classes the interface is attached to. See the example below:
 ```java
 @FunctionalInterface
@@ -65,7 +63,7 @@ Using `ResponseHandler.all` is _important_! This is what allows `ResponseHandler
 
 If you wish to have all implementers of the `Responsive` interface you create perform the same action, you can do so by defining a `default` method instead of a SAM that gets invoked. However, note that if you do so, you must not assume anything about the types to which interface is attached, since any of the above listed items may be used. This should really only be done if you are creating an interface for logging purposes.
 
-## Adding Behavior to an Existing Interface
+# Adding Behavior to an Existing Interface
 Suppose that you see an interface that has been properly set up by another modder, but does _not_ support a type that you would like to respond to. For example, they implemented `RelicPermissible`, but you'd like to also respond with an `AbstractPower`. `ResponseHandler` offers a simple way to do this. Simply call the appropriate method below in your main mod file to register a class with `ResponseHandler` as able to respond to a new type:
 * `registerRelicListener(Class<? extends Responsive> function)` - allow relics with the given interface to automatically fire the response
 * `registerPowerListener(Class<? extends Responsive> function)` - allow powers with the given interface to automatically fire the response
