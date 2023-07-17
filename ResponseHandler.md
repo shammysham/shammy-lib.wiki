@@ -1,7 +1,8 @@
-ResponseHandler is designed to allow for more streamlined creation of responses via interfaces. It does _not_ do the work of patching basegame for you. All it does is provide any easy-to-use framework for creating these responses that can be easily expanded and reused by other modders.
+# What is this?
+ResponseHandler is designed to allow for more streamlined creation of responses via interfaces. The practice of creating interfaces to add additional responses is pretty well-established in STS modding, so this does not attempt to rock the boat, instead formalizing what are considered to be standard practices. It does _not_ do the work of patching basegame for you. All it does is provide any easy-to-use framework for creating these responses that can be easily expanded and reused by other modders.
 
 # Responsive Interfaces
-The following interfaces can be used to set the trigger locations for a given class. When creating a new Responsive interface, you should extend _only_ the items from this list which you need.
+The following interfaces can be used to set the trigger locations for a given class. When creating a new `Responsive` interface, you should extend _only_ the items from this list which you need.
 * `RelicPermissible` - if this interface is attached to an AbstractRelic, it will trigger
 * `PowerPermissible` - if this interface is attached to an AbstractPower, it will trigger
 * `TriggersFromHand` - if this interface is attached to an AbstractCard, and the instance of the card is in the player's hand, it will trigger
@@ -9,12 +10,14 @@ The following interfaces can be used to set the trigger locations for a given cl
 * `TriggersFromDiscardPile` - if this interface is attached to an AbstractCard, and the instance of the card is in the player's discard pile, it will trigger
 * `TriggersFromExhaustPile` - if this interface is attached to an AbstractCard, and the instance of the card is in the player's exhaust pile, it will trigger
 
+It may be tempting to assign all possible interfaces for compatibility, but this is an unnecessary performance hit; if another mod wishes to use a `Responsive` interface on a type which is not supported by what it extends, it can do so be registering the interface to the new type (see Adding Behavior to an Existing Interface, below)
+
 NOTE: If you assign multiple `TriggersFrom*` interfaces, you will need to override the `triggersFrom` method, since each one implements a default. I would recommend simply taking the `or` of the interfaces you are using. For example, if you implement both `TriggersFromDrawPile` and `TriggersFromDiscardPile`, you might override the method like this:
 ```java
-  @Override
-  default boolean triggersFrom(TriggerLocation location) {
-    return TriggersFromDrawPile.super.triggersFrom(location) || TriggersFromDiscardPile.super.triggersFrom(location);
-  }
+@Override
+default boolean triggersFrom(TriggerLocation location) {
+  return TriggersFromDrawPile.super.triggersFrom(location) || TriggersFromDiscardPile.super.triggersFrom(location);
+}
 ```
 
 # Creating a Responsive Interface
