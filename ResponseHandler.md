@@ -20,6 +20,50 @@ NOTE: If you assign multiple `TriggersFrom*` interfaces, you will need to overri
 ```
 
 ## Creating a Responsive Interface
+`Responsive` interfaces are intended to be implemented as a `@FunctionalInterface`, with a single abstract method (SAM) that must be implemented by classes the interface is attached to. See the example below:
+```java
+@FunctionalInterface
+public interface ScryResponsive extends RelicPermissible {
+  void onScry();
+
+  static void fire() {
+    ResponseHandler.all(ScryResponsive.class).forEach(ScryResponsive::onScry);
+  }
+}
+
+```
+Then, in the location that you wish to have trigger a response (either in a class you control, or in a patch), you would simply call the `fire` method. See below an example patch to `ScryAction.class` that calls this method (for specifics on patching, please see https://github.com/kiooeht/ModTheSpire/wiki/SpirePatch):
+```java
+@SpirePatch(
+    clz = ScryAction.class,
+    method = "update"
+)
+public static class ScryActionPatch {
+  @SpireInsertPatch (
+     locator = Locator.class
+  )
+  public static void triggerScryResponsiveRelicsOnScry(ScryAction __instance) {
+    ScryResponsive.fire(); // <-- see the way this is invoked here, as a one-liner. All ordering is handled by ResponseHandler
+  }
+}
+
+// snipped Locator.class
+```
+
+All `Responsive` interfaces should implement a static `fire` method, as shown above. `ResponseHandler.all(Class<? extends Responsive> function)` will return all objects that may potentially have responses to this interface in the following order:
+* Player powers
+* Relics
+* Cards in hand
+* Cards in draw pile
+* Cards in discard pile
+* Cards in exhaust pile
+* Monster powers
+
+Using `ResponseHandler.all` is _important_! This is what allows `ResponseHandler` to check additional types besides what was specified on the interface. Note that this is not a performance concern; `ResponseHandler` will only return objects that are either
+1. The appropriate type for one of the interfaces that was implemented (ie: an `AbstractRelic` with an interface that extends `RelicPermissible`), or
+1. One of the additional types that was registered to the interface (see Adding Behavior to an Existing Interface, below).
+
+If you wish to have all implementers of the `Responsive` interface you create perform the same action, you can do so by defining a `default` method instead of a SAM that gets invoked. However, note that if you do so, you must not assume anything about the types to which interface is attached, since any of the above listed items may be used. This should really only be done if you are creating an interface for logging purposes.
 
 ## Adding Behavior to an Existing Interface
 Suppose that you see an interface that has been properly set up by another modder, but does _not_ support a type that you would like to respond to. For example, they implemented `RelicPermissible`, but you'd like to also respond with an `AbstractPower`. `ResponseHandler` offers a simple way to do this. Simply call the appropriate method below in your main mod file to register a class with `ResponseHandler` as able to respond to a new type:
